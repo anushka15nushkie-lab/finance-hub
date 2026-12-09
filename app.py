@@ -24,6 +24,8 @@ from sources import (CATEGORIES, DEFAULT_WATCHLIST, EVENTS, MARKET_GROUPS,  # no
 IST = news.IST
 st.markdown("""<style>
 .block-container{padding-top:2.4rem;padding-bottom:3rem;max-width:1400px}
+section[data-testid="stSidebar"][data-collapsed="false"]{width:232px!important;min-width:232px!important}
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]{padding-top:.2rem;padding-bottom:.2rem}
 [data-testid="stMetricValue"]{font-size:1.5rem}
 .heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin:.25rem 0 .5rem}
 .heat div{border-radius:8px;padding:9px 10px;font-size:13px;line-height:1.35}
@@ -215,7 +217,7 @@ with st.sidebar:
             st.cache_data.clear()
             st.rerun()
 
-    with st.expander("My watchlist & sources"):
+    with st.expander("Watchlist & sources"):
         saved_watch = st.query_params.get("watch", DEFAULT_WATCHLIST)
         watch_raw = st.text_input("Watchlist (Yahoo symbols)", value=saved_watch, key="watch",
                                   help="NSE: add .NS (TCS.NS). BSE: .BO. US: plain (AAPL). "
@@ -668,7 +670,7 @@ def page_overview():
                 f"<span class='c {'up' if snap[w]['pct'] >= 0 else 'dn'}'>{snap[w]['pct']:+.2f}%</span>"
                 for w in watchlist if w in snap)
             st.markdown(f"<div class='mv'>{rows}</div>" if rows else
-                        "<p class='muted'>Add stocks under 'My watchlist & sources' in the sidebar.</p>",
+                        "<p class='muted'>Add stocks under 'Watchlist & sources' in the sidebar.</p>",
                         unsafe_allow_html=True)
 
     with c3, card("concept"):
@@ -968,7 +970,7 @@ def page_youtube():
     if view == "Playlists":
         playlists, _ = get_playlists()
         if not playlists:
-            st.info("No playlists yet. Paste a playlist link under 'My watchlist & sources' in the sidebar.")
+            st.info("No playlists yet. Paste a playlist link under 'Watchlist & sources' in the sidebar.")
         for p in playlists:
             st.markdown(f"#### {esc(p['title'])}")
             st.caption(" · ".join(x for x in [esc(p.get("about", "")),
@@ -1019,7 +1021,7 @@ def page_youtube():
             st.markdown(f"**{esc(c['name'])}**: :gray[{esc(c.get('about', ''))}]")
         for r in saved_yt:
             st.markdown(f"**{esc(r)}**: :gray[added by you]")
-        st.caption("Add more under 'My watchlist & sources' in the sidebar, "
+        st.caption("Add more under 'Watchlist & sources' in the sidebar, "
                    "or permanently in YT_CHANNELS in sources.py.")
     st.caption(f"{len(videos)} videos · fetched {v_fetched.strftime('%I:%M %p')} IST · "
                "refreshes every 30 min")
@@ -1072,8 +1074,11 @@ def page_concepts():
 
 
 # ============================================================ navigation
-ASSETS = Path(__file__).parent / "assets"
-st.logo(str(ASSETS / "logo.svg"), size="large", icon_image=str(ASSETS / "icon.svg"))
+HERE = Path(__file__).parent
+_logo = next((p for p in (HERE / "assets" / "logo.svg", HERE / "logo.svg") if p.exists()), None)
+_icon = next((p for p in (HERE / "assets" / "icon.svg", HERE / "icon.svg") if p.exists()), None)
+if _logo:  # the app still runs if the logo files are missing
+    st.logo(str(_logo), size="large", icon_image=str(_icon) if _icon else None)
 PAGES = {
     "overview": st.Page(page_overview, title="Overview", icon=":material/dashboard:", default=True),
     "markets": st.Page(page_markets, title="Markets", icon=":material/candlestick_chart:", url_path="markets"),
