@@ -1,0 +1,22 @@
+[theme.light]
+primaryColor = "#1e3a6e"
+backgroundColor = "#f3f5f9"
+secondaryBackgroundColor = "#f2f5fa"
+textColor = "#1c2533"
+
+[theme.light.sidebar]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#e9eef6"
+
+[theme.dark]
+primaryColor = "#8fb0ec"
+backgroundColor = "#0f1622"
+secondaryBackgroundColor = "#1a2334"
+textColor = "#e6eaf1"
+
+[theme.dark.sidebar]
+backgroundColor = "#131c2b"
+secondaryBackgroundColor = "#1d2840"
+
+[server]
+headless = true
