@@ -1,10 +1,22 @@
 # Finance Hub
 
-A live dashboard for finance students. It has three tabs:
+A live dashboard for finance students. Sidebar pages:
 
-- **Markets**: Nifty, Sensex, Bank Nifty, India VIX, the S&P 500, Nasdaq, FTSE, Nikkei, gold, crude, USD/INR, the US 10-year yield, Bitcoin and your own watchlist. Each tile shows the day's change and a one-month sparkline, and the tiles refresh every 60 seconds. Below them is a chart for any symbol, with candles, moving averages, and the return, high, low and volatility for the chosen range.
+**Daily essentials**
+
+- **Overview** (home page): a greeting and a search box (stocks, news, newsletters, videos, concepts); a market snapshot (6 key tiles with charts, plus global markets in one line); top financial stories with pictures; upcoming events; your watchlist; a concept of the day; the latest newsletter posts and YouTube uploads; and what moved today (sector heatmap with top gainers and losers). Change the greeting name with `USER_NAME` in `sources.py`.
+- **YouTube**: two views. *Latest uploads* shows the newest videos; *Playlists* shows whole courses (Damodaran's Valuation, Foundations of Finance and Accounting to start). The latest uploads come from The Valuation School, Aswath Damodaran, Zerodha and CA Rachana Ranade, plus any channel you add from the sidebar by its @handle. Videos play inside the app, and Shorts are hidden by default.
+- **Markets**: Nifty, Sensex, Bank Nifty, India VIX, the S&P 500, Nasdaq, FTSE, Nikkei, gold, crude, USD/INR, the US 10-year yield, Bitcoin and your own watchlist. Each tile shows the day's change and a one-month sparkline, and the tiles refresh every 60 seconds. Below them are the sector heatmap, top movers, and a chart for any symbol with candles, volume, moving averages, RSI, compare-with (for example a stock against the Nifty), stats, and a CSV download.
 - **News**: headlines from about 20 feeds (ET, Mint, Moneycontrol, Business Standard, CNBC, MarketWatch, FT, Yahoo Finance, RBI, the Fed, and Google News topic searches). They're sorted into 10 sections: India markets, Global markets, Central banks & rates, Economy & macro, Commodities, Currencies, Earnings, Deals & IPOs, Banking & regulation, and Crypto. When several outlets run the same story, it's merged into one entry and labelled "covered by N outlets", so the biggest stories come first.
-- **Daily reads**: the latest posts from The Daily Brief by Zerodha, Z-Connect, Finshots, Capitalmind, Damodaran, Net Interest, Apricitas, Kyla Scanlon, Noahpinion and Of Dollars And Data. You can add any Substack from the sidebar.
+- **Newsletters**: the latest posts from The Daily Brief by Zerodha, Z-Connect, Finshots, Capitalmind, Damodaran, Net Interest, Apricitas, Kyla Scanlon, Noahpinion and Of Dollars And Data. You can add any Substack from the sidebar.
+
+**Research & analysis**
+- **Economic calendar**: every key date (RBI, Fed, CPI, GDP, Budget) grouped by month, with a filter by type.
+
+**Learn**
+- **Finance concepts**: all 54 concepts (markets, valuation, macro, banking, derivatives, post-trade), searchable, with questions and answers.
+
+Every price tile has a **Chart** link that opens a full candlestick chart (1D to 5Y).
 
 ## 1. Run it on your laptop (about 10 minutes)
 
@@ -30,7 +42,11 @@ A live dashboard for finance students. It has three tabs:
 | Add a news site | Add `{"name": "...", "url": "<its RSS link>"}` to `NEWS_FEEDS` |
 | Track a new topic | Add `{"name": "Google News", "url": gnews('your OR search when:1d'), "hint": "<section>"}` |
 | Add a Substack permanently | Add its address + `/feed` to `READ_FEEDS` |
+| Add a YouTube playlist permanently | Add `{"name": "...", "ref": "<playlist link>"}` to `YT_PLAYLISTS` |
+| Add a YouTube channel permanently | Add `{"name": "...", "ref": "@handle", "about": "..."}` to `YT_CHANNELS` |
 | Change how news is sorted | Edit the keyword lists in `CATEGORIES` |
+| Add a date to "Coming up" | Add `("YYYY-MM-DD", "Event name", "Type")` to `EVENTS` |
+| Add a concept of the day | Copy any block in `concepts.py` |
 | Add stocks to the board | NSE symbol + `.NS` (e.g. `TATAMOTORS.NS`), BSE + `.BO`, US as is (`AAPL`) |
 
 The watchlist in the sidebar is saved in the page's address, so bookmarking the page keeps your watchlist.

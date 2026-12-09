@@ -13,8 +13,10 @@ LDN = ZoneInfo("Europe/London")
 # label -> (yfinance period, interval, bars per year for volatility or None)
 RANGES = {
     "1D": ("1d", "5m", None),
+    "2D": ("5d", "5m", None),    # Yahoo has no 2-day period: fetch 5 days, keep the last 2
     "5D": ("5d", "15m", None),
     "1M": ("1mo", "1d", 252),
+    "3M": ("3mo", "1d", 252),
     "6M": ("6mo", "1d", 252),
     "1Y": ("1y", "1d", 252),
     "5Y": ("5y", "1wk", 52),
@@ -70,6 +72,9 @@ def history(symbol: str, rng: str) -> pd.DataFrame:
         return pd.DataFrame()
     if df.index.tz is not None:
         df.index = df.index.tz_convert(IST)
+    if rng in ("1D", "2D"):
+        days = sorted(set(df.index.date))[-int(rng[0]):]
+        df = df[[d in days for d in df.index.date]]
     return df
 
 
@@ -104,6 +109,35 @@ def market_status(now: datetime | None = None) -> dict[str, bool]:
         "London": _open(now, LDN, time(8, 0), time(16, 30)),
         "New York": _open(now, NY, time(9, 30), time(16, 0)),
     }
+
+
+def _hm(td) -> str:
+    mins = int(td.total_seconds() // 60)
+    return f"{mins // 60}h {mins % 60}m" if mins >= 60 else f"{mins}m"
+
+
+def nse_clock(now: datetime | None = None) -> str:
+    """'Open · closes in 2h 10m' / 'Opens in 45m' / 'Closed · opens Mon 9:15 AM'. Ignores holidays."""
+    now = (now or datetime.now(IST)).astimezone(IST)
+    open_t = now.replace(hour=9, minute=15, second=0, microsecond=0)
+    close_t = now.replace(hour=15, minute=30, second=0, microsecond=0)
+    if now.weekday() < 5:
+        if now < open_t:
+            return f"NSE opens in {_hm(open_t - now)}"
+        if now <= close_t:
+            return f"NSE open · closes in {_hm(close_t - now)}"
+    days = 1
+    while (now.weekday() + days) % 7 >= 5:
+        days += 1
+    nxt = (now + pd.Timedelta(days=days)).strftime("%a")
+    return f"NSE closed · opens {nxt} 9:15 AM"
+
+
+def rsi(close: pd.Series, n: int = 14) -> pd.Series:
+    delta = close.diff()
+    gain = delta.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    loss = (-delta.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    return 100 - 100 / (1 + gain / loss.replace(0, np.nan))
 
 
 def fmt_price(x: float) -> str:

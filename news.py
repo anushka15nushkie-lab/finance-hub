@@ -62,9 +62,34 @@ def _when(entry) -> datetime | None:
     return datetime.fromtimestamp(calendar.timegm(t), tz=timezone.utc).astimezone(IST)
 
 
+_IMG = re.compile(r"""<img[^>]+src=["']([^"']+)["']""", re.I)
+
+
+def _image(entry) -> str:
+    """Best-effort picture for a story: media tags, enclosures, or the first <img> in the summary."""
+    for key in ("media_content", "media_thumbnail"):
+        for m in entry.get(key) or []:
+            url = m.get("url", "")
+            if url and (m.get("medium") in (None, "image") or "image" in m.get("type", "image")):
+                return url
+    for l in entry.get("links") or []:
+        if l.get("rel") == "enclosure" and l.get("type", "").startswith("image") and l.get("href"):
+            return l["href"]
+    for field in ("summary", "content"):
+        raw = entry.get(field, "")
+        if isinstance(raw, list):
+            raw = " ".join(c.get("value", "") for c in raw)
+        m = _IMG.search(raw or "")
+        if m:
+            return m.group(1)
+    return ""
+
+
 def _clean(entry, feed: dict) -> dict:
     title = strip_html(entry.get("title", ""))
     source = feed["name"]
+    image = _image(entry)
+    image = image if image.startswith("http") else ""
     summary = strip_html(entry.get("summary", ""))
     if "news.google.com" in feed["url"]:
         # Google News titles look like "Headline - Outlet"; summary is just links.
@@ -87,6 +112,7 @@ def _clean(entry, feed: dict) -> dict:
         "feed": feed["name"],
         "hint": feed.get("hint"),
         "region": feed.get("region", ""),
+        "image": image if "news.google.com" not in feed["url"] else "",
         "published": _when(entry),
     }
 
@@ -148,6 +174,8 @@ def build_stories(items: list[dict], threshold: float = 0.5) -> list[dict]:
             match["sources"].add(it["source"])
             if not match["summary"] and it["summary"]:
                 match["summary"] = it["summary"]
+            if not match.get("image") and it.get("image"):
+                match["image"] = it["image"]
             match["hints"].add(it["hint"])
             continue
         stories.append({**it, "_toks": toks, "sources": {it["source"]}, "hints": {it["hint"]}})

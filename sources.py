@@ -3,7 +3,11 @@ Everything you'd want to customise lives in this file:
   - NEWS_FEEDS   : where headlines come from
   - CATEGORIES   : how headlines get sorted (keyword rules)
   - READ_FEEDS   : newsletters / blogs for the "Daily reads" tab
+  - YT_CHANNELS  : YouTube channels for the "Videos" tab
   - MARKET_GROUPS: tickers on the market board (Yahoo Finance symbols)
+  - SECTORS      : NSE sector indices for the heatmap
+  - NIFTY50      : stocks used for top gainers / losers
+  - EVENTS       : key dates shown under "Coming up" on the Overview page
 
 To add a Substack, add its address + "/feed", e.g. https://kyla.substack.com/feed
 To add an NSE stock, use its symbol + ".NS", e.g. RELIANCE.NS (BSE: ".BO")
@@ -97,10 +101,18 @@ OTHER = "Other"
 READ_FEEDS = [
     {"name": "The Daily Brief by Zerodha", "url": "https://thedailybrief.zerodha.com/feed",
      "about": "Zerodha's daily markets + business explainer", "region": "India"},
+    {"name": "Aftermarket Report by Zerodha", "url": "https://aftermarketreport.zerodha.com/feed",
+     "about": "Evening wrap of the day's Indian and global markets", "region": "India"},
+    {"name": "In The Money by Zerodha", "url": "https://inthemoneybyzerodha.substack.com/feed",
+     "about": "Trading concepts, frameworks and reality checks", "region": "India"},
+    {"name": "Zerodha Varsity", "url": "https://zerodhavarsity.substack.com/feed",
+     "about": "Investing, saving, habits and money psychology", "region": "India"},
     {"name": "Z-Connect by Zerodha", "url": "https://zerodha.com/z-connect/feed",
      "about": "Zerodha's blog: product, market-structure and SEBI rule changes", "region": "India"},
     {"name": "Finshots", "url": "https://finshots.in/archive/rss/",
      "about": "One finance/business story explained simply, every morning", "region": "India"},
+    {"name": "The Valuation School Weekly", "url": "https://tvsweekly.substack.com/feed",
+     "about": "Parth Verma's weekly finance + economy breakdowns", "region": "India"},
     {"name": "Capitalmind", "url": "https://www.capitalmind.in/feed/",
      "about": "Indian markets, macro and personal finance analysis", "region": "India"},
     {"name": "Musings on Markets (Damodaran)", "url": "https://aswathdamodaran.blogspot.com/feeds/posts/default",
@@ -115,6 +127,36 @@ READ_FEEDS = [
      "about": "Economics and policy commentary", "region": "Global"},
     {"name": "Of Dollars And Data", "url": "https://ofdollarsanddata.com/feed/",
      "about": "Investing and personal finance, backed by data", "region": "Global"},
+]
+
+# ---------------------------------------------------------------- youtube
+# "ref" can be a channel ID (UC...), a channel link, or an @handle.
+# Channel IDs load fastest and never break; @handles are looked up automatically.
+YT_CHANNELS = [
+    {"name": "The Valuation School", "ref": "UCJTY6z_SrU39MIcJxEtmduA",
+     "about": "Parth Verma: valuation, financial modelling, markets explained"},
+    {"name": "Aswath Damodaran", "ref": "UCLvnJL8htRR1T9cbSccaoVw",
+     "about": "NYU Stern professor: valuation and corporate finance classes"},
+    {"name": "Zerodha", "ref": "UC59YUBhNLMkS2Q8NBWBGHAA",
+     "about": "Zerodha: markets, trading and investing explainers"},
+    {"name": "In The Money by Zerodha", "ref": "@InTheMoneybyZerodha",
+     "about": "Zerodha's trading explainers, companion to the newsletter"},
+    {"name": "CA Rachana Ranade", "ref": "UCe3qdG0A_gr-sEdat5y2twQ",
+     "about": "Stock market and finance concepts, step by step"},
+]
+
+# YouTube playlists: whole courses to work through. Paste any playlist link (it contains "list=").
+# YouTube's free feed shows the first 15 videos of each playlist.
+YT_PLAYLISTS = [
+    {"name": "Damodaran: Valuation (online class)",
+     "ref": "https://www.youtube.com/playlist?list=PLUkh9m2BorqnKWu0g5ZUps_CbQ-JGtbI9",
+     "about": "The full valuation course, from DCF basics to pricing"},
+    {"name": "Damodaran: Foundations of Finance",
+     "ref": "https://www.youtube.com/playlist?list=PLUkh9m2BorqndWimijiJ-VCAXjJUrzJQU",
+     "about": "Time value, risk and return, the building blocks"},
+    {"name": "Damodaran: Accounting for valuation",
+     "ref": "https://www.youtube.com/playlist?list=PLUkh9m2BorqmKaLrNBjKtFDhpdFdi8f7C",
+     "about": "Reading financial statements the way an analyst does"},
 ]
 
 # ---------------------------------------------------------------- markets
@@ -142,5 +184,51 @@ MARKET_GROUPS = {
     ],
     "Crypto": [("Bitcoin", "BTC-USD"), ("Ethereum", "ETH-USD")],
 }
+
+# NSE sector indices for the heatmap (Yahoo symbols). A symbol Yahoo doesn't carry is skipped.
+SECTORS = [
+    ("IT", "^CNXIT"), ("Bank", "^NSEBANK"), ("Fin services", "NIFTY_FIN_SERVICE.NS"),
+    ("PSU Bank", "^CNXPSUBANK"), ("Pharma", "^CNXPHARMA"), ("Auto", "^CNXAUTO"),
+    ("FMCG", "^CNXFMCG"), ("Energy", "^CNXENERGY"), ("Metal", "^CNXMETAL"),
+    ("Realty", "^CNXREALTY"), ("Infra", "^CNXINFRA"), ("Media", "^CNXMEDIA"),
+]
+
+# Nifty 50 members (NSE list updated 9 Dec 2026). Reviewed every March and September:
+# update from niftyindices.com when the index changes.
+NIFTY50 = """ADANIENT ADANIPORTS APOLLOHOSP ASIANPAINT AXISBANK BSE BAJAJ-AUTO BAJFINANCE BAJAJFINSV
+BEL BHARTIARTL CIPLA COALINDIA DRREDDY EICHERMOT ETERNAL GRASIM HCLTECH HDFCBANK HDFCLIFE HINDALCO
+HINDUNILVR ICICIBANK ITC INFY INDIGO JSWSTEEL JIOFIN KOTAKBANK LT M&M MARUTI MAXHEALTH NTPC NESTLEIND
+ONGC POWERGRID RELIANCE SBILIFE SHRIRAMFIN SBIN SUNPHARMA TCS TATACONSUM TMPV TATASTEEL TECHM TITAN
+TRENT ULTRACEMCO""".split()
+
+# Key dates (YYYY-MM-DD, India date). Sources: RBI MPC schedule 2026-27, Federal Reserve FOMC
+# calendar, US BLS CPI schedule, MoSPI Advance Release Calendar 2026-27.
+# Add new ones as they're announced (e.g. RBI's 2027-28 MPC dates come out around March).
+EVENTS = [
+    ("2026-12-10", "US Fed rate decision (Dec 8–9 meeting, ~12:30 AM IST)", "Central banks"),
+    ("2026-12-10", "US CPI inflation for November (7 PM IST)", "Inflation"),
+    ("2026-12-12", "India CPI inflation for November", "Inflation"),
+    ("2027-01-12", "India CPI inflation for December", "Inflation"),
+    ("2027-01-13", "US CPI inflation for December", "Inflation"),
+    ("2027-01-28", "US Fed rate decision (Jan 26–27 meeting)", "Central banks"),
+    ("2027-02-01", "Union Budget 2027-28 (expected)", "Policy"),
+    ("2027-02-05", "RBI policy decision (MPC Feb 3–5)", "Central banks"),
+    ("2027-02-11", "US CPI inflation for January", "Inflation"),
+    ("2027-02-12", "India CPI inflation for January", "Inflation"),
+    ("2027-02-26", "India GDP: Q3 FY27 + second advance estimate", "Growth"),
+    ("2027-03-10", "US CPI inflation for February", "Inflation"),
+    ("2027-03-12", "India CPI inflation for February", "Inflation"),
+    ("2027-03-18", "US Fed rate decision (Mar 16–17 meeting)", "Central banks"),
+    ("2027-04-13", "US CPI inflation for March", "Inflation"),
+    ("2027-04-28", "US Fed rate decision (Apr 27–28 meeting)", "Central banks"),
+    ("2027-05-12", "US CPI inflation for April", "Inflation"),
+    ("2027-06-09", "US Fed rate decision (Jun 8–9 meeting)", "Central banks"),
+    ("2027-06-10", "US CPI inflation for May", "Inflation"),
+    ("2027-07-14", "US CPI inflation for June", "Inflation"),
+    ("2027-07-28", "US Fed rate decision (Jul 27–28 meeting)", "Central banks"),
+]
+
+# Your name for the Overview greeting. Leave empty ("") for no name.
+USER_NAME = "Anushka"
 
 DEFAULT_WATCHLIST = "RELIANCE.NS, HDFCBANK.NS, ICICIBANK.NS, TCS.NS, INFY.NS, ITC.NS"
